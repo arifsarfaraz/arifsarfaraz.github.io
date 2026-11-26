@@ -32,6 +32,11 @@ Edit the website files and commit the changes to main. GitHub Pages then runs
 its build and deployment workflow. Check that workflow before verifying the
 live website. Existing career metrics come from the supplied portfolio.
 
+GitHub Pages lets browsers cache files for 10 minutes. index.html loads
+styles.css and site.js with a ?v= value (the first 8 characters of the
+file's SHA-256). Change that value whenever either file changes, or a
+visitor can see the new page with the old styles for a few minutes.
+
 The site follows the visitor's light or dark system setting until they pick a
 theme with the header button; that choice is kept in the browser only.
 It does not collect visitor data or submit forms.
