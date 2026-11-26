@@ -1,8 +1,51 @@
 (() => {
   'use strict';
 
-  document.documentElement.classList.add('js');
+  const root = document.documentElement;
+  root.classList.add('js');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onMediaChange = (query, listener) => {
+    if (query.addEventListener) query.addEventListener('change', listener);
+    else if (query.addListener) query.addListener(listener);
+  };
 
+  /* Theme: follows the system until the visitor picks one. */
+  const themeToggle = document.querySelector('[data-theme-toggle]');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const themeColors = { light: '#f6f4ee', dark: '#0e1512' };
+  const storedTheme = () => {
+    try {
+      const theme = localStorage.getItem('theme');
+      return theme === 'light' || theme === 'dark' ? theme : null;
+    } catch (error) {
+      return null;
+    }
+  };
+  const currentTheme = () => root.getAttribute('data-theme') || (prefersDark.matches ? 'dark' : 'light');
+  const syncTheme = () => {
+    const theme = currentTheme();
+    if (themeToggle) themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    if (root.hasAttribute('data-theme')) {
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', themeColors[theme]));
+    }
+  };
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (error) { /* The choice lasts for this page view. */ }
+      syncTheme();
+    });
+  }
+  onMediaChange(prefersDark, () => {
+    if (!storedTheme()) {
+      root.removeAttribute('data-theme');
+      syncTheme();
+    }
+  });
+  syncTheme();
+
+  /* Mobile navigation */
   const header = document.querySelector('[data-header]');
   const menuToggle = document.querySelector('[data-menu-toggle]');
   const navigation = document.getElementById('primary-nav');
@@ -16,7 +59,6 @@
       if (returnFocus) menuToggle.focus();
     };
 
-    menuToggle.hidden = false;
     setMenuOpen(false);
     menuToggle.addEventListener('click', () => {
       setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
@@ -47,17 +89,17 @@
       }
     });
 
-    const onViewportChange = (event) => {
+    onMediaChange(desktop, (event) => {
       if (event.matches) setMenuOpen(false);
-    };
-    if (desktop.addEventListener) desktop.addEventListener('change', onViewportChange);
-    else desktop.addListener(onViewportChange);
+    });
   }
 
+  /* Highlight the section in view */
   if (navigation && 'IntersectionObserver' in window) {
+    const sectionIds = ['projects', 'experience', 'toolkit', 'credentials', 'contact'];
     const sectionLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'))
       .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
-      .filter(({ section }) => section && ['work', 'expertise', 'credentials', 'contact'].includes(section.id));
+      .filter(({ section }) => section && sectionIds.includes(section.id));
     const visibleSections = new Set();
     const markCurrentSection = (section) => {
       sectionLinks.forEach(({ link, section: candidate }) => {
@@ -66,7 +108,7 @@
       });
     };
 
-    const observer = new IntersectionObserver((entries) => {
+    const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) visibleSections.add(entry.target);
         else visibleSections.delete(entry.target);
@@ -81,9 +123,10 @@
       }
     }, { rootMargin: '-15% 0px -50% 0px', threshold: 0 });
 
-    sectionLinks.forEach(({ section }) => observer.observe(section));
+    sectionLinks.forEach(({ section }) => sectionObserver.observe(section));
   }
 
+  /* Illustrative dashboard in the hero */
   const announcement = document.querySelector('[data-demo-announcement]');
   const announce = (message) => {
     if (announcement) announcement.textContent = message;
@@ -154,6 +197,7 @@
     setPeriod('h2');
   }
 
+  /* Header shadow once the page scrolls */
   if (header) {
     let framePending = false;
     const updateHeader = () => {
@@ -167,5 +211,43 @@
       }
     }, { passive: true });
     updateHeader();
+  }
+
+  /* Reveal sections as they scroll in. Anything already on screen stays visible. */
+  const revealTargets = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (revealTargets.length && 'IntersectionObserver' in window && !reduceMotion.matches) {
+    const pending = revealTargets.filter((target) => {
+      const visible = target.getBoundingClientRect().top < window.innerHeight * 0.92;
+      if (visible) target.classList.add('is-visible');
+      return !visible;
+    });
+    root.classList.add('reveal-ready');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    pending.forEach((target) => revealObserver.observe(target));
+  }
+
+  /* The Flight illustration moves only while it is on screen and motion is welcome. */
+  const flightMap = document.querySelector('.flight-map-svg');
+  if (flightMap && typeof flightMap.pauseAnimations === 'function') {
+    let inView = !('IntersectionObserver' in window);
+    const updateFlightMotion = () => {
+      if (reduceMotion.matches || !inView || document.hidden) flightMap.pauseAnimations();
+      else flightMap.unpauseAnimations();
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        updateFlightMotion();
+      }).observe(flightMap);
+    }
+    onMediaChange(reduceMotion, updateFlightMotion);
+    document.addEventListener('visibilitychange', updateFlightMotion);
+    updateFlightMotion();
   }
 })();

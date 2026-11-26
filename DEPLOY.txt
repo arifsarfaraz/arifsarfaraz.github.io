@@ -7,9 +7,11 @@ GitHub Pages publishes the main branch from / (root). HTTPS is enabled.
 This is a static website. No build step or external script libraries are required.
 
 FILES
-index.html          Portfolio content and search metadata
-styles.css          Responsive layout, typography, and visual design
-site.js             Mobile navigation and illustrative dashboard interactions
+index.html          Portfolio content, project illustrations and search metadata
+styles.css          Layout, typography, light and dark themes
+site.js             Theme switch, mobile navigation, illustrative dashboard,
+                    scroll reveals and the Flight illustration's motion
+fonts/              Instrument Serif display font (self-hosted, SIL OFL 1.1, see OFL.txt)
 Arif_Sarfaraz_Resume.pdf  Original supplied resume
 favicon.svg         Browser icon
 social-preview.png  Preview image for shared links
@@ -17,10 +19,19 @@ robots.txt          Search crawler instructions
 sitemap.xml         Canonical website URL for search crawlers
 .nojekyll           Serves the prepared files directly through GitHub Pages
 
+PROJECTS
+The Projects section describes two tools: Unused Object Cleaner (Power BI
+Project Tools v3.7) and Flight (a Microsoft Fabric app). Their screens are
+drawn in HTML and SVG as clearly labeled illustrations with sample data.
+The Flight map uses the app's own India outline (Natural Earth, India point
+of view) and its 132-airport list. The Flight repository and deployment stay
+private; the page links to neither.
+
 UPDATES
 Edit the website files and commit the changes to main. GitHub Pages then runs
 its build and deployment workflow. Check that workflow before verifying the
 live website. Existing career metrics come from the supplied portfolio.
 
-The interactive dashboard uses clearly labeled illustrative data and is
-separate from client work. It does not collect visitor data or submit forms.
+The site follows the visitor's light or dark system setting until they pick a
+theme with the header button; that choice is kept in the browser only.
+It does not collect visitor data or submit forms.
