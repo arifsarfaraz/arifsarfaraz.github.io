@@ -20,9 +20,9 @@ sitemap.xml         Canonical website URL for search crawlers
 .nojekyll           Serves the prepared files directly through GitHub Pages
 
 PROJECTS
-The Projects section describes three tools: Unused Object Cleaner and the
-PBIX to PBIP Converter (both part of Power BI Project Tools v3.7), and Flight
-(a Microsoft Fabric app). Their screens are drawn in HTML and SVG as clearly
+The Projects section describes Model Cleaner (v4.0, formerly Unused Object
+Cleaner), Project Builder and Report Packer (PBIX to PBIP and back), and
+Flight (a Microsoft Fabric app). Their screens are drawn in HTML and SVG as clearly
 labeled illustrations with sample data. The Flight map uses the app's own
 India outline (Natural Earth, India point of view) and its 132-airport list.
 The Flight repository and deployment stay private; the page links to neither.
