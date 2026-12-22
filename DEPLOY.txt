@@ -9,8 +9,8 @@ This is a static website. No build step or external script libraries are require
 FILES
 index.html          Portfolio content, project illustrations and search metadata
 styles.css          Layout, typography, light and dark themes
-site.js             Theme switch, mobile navigation, illustrative dashboard,
-                    scroll reveals and the Flight illustration's motion
+site.js             Theme switch, mobile navigation, what-if demo, copy-email
+                    button, scroll reveals and the Flight illustration's motion
 fonts/              Instrument Serif display font (self-hosted, SIL OFL 1.1, see OFL.txt)
 Arif_Sarfaraz_Resume.pdf  Original supplied resume
 favicon.svg         Browser icon
@@ -18,6 +18,13 @@ social-preview.png  Preview image for shared links
 robots.txt          Search crawler instructions
 sitemap.xml         Canonical website URL for search crawlers
 .nojekyll           Serves the prepared files directly through GitHub Pages
+
+WHAT-IF DEMO
+The chart at the top uses 24 sample companies with made-up spend and scores.
+It is an illustration, separate from client work. The dots in index.html hold
+the data and site.js reads them, so editing a dot updates the chart, the
+numbers and the sentence. The page starts at a threshold of $3.0M; the text
+in index.html for that position is what visitors without scripts see.
 
 PROJECTS
 The Projects section describes Model Cleaner (v4.0, formerly Unused Object
@@ -30,7 +37,7 @@ The Flight repository and deployment stay private; the page links to neither.
 UPDATES
 Edit the website files and commit the changes to main. GitHub Pages then runs
 its build and deployment workflow. Check that workflow before verifying the
-live website. Existing career metrics come from the supplied portfolio.
+live website. Career facts and metrics come from the supplied resume.
 
 GitHub Pages lets browsers cache files for 10 minutes. index.html loads
 styles.css and site.js with a ?v= value (the first 8 characters of the
